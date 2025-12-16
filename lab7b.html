@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Табуляція функцій a і b</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        table {
+            border: 1px solid black;
+            border-collapse: collapse;
+            width: 400px;
+            margin-top: 10px;
+            margin-bottom: 30px;
+        }
+
+        th,
+        td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Результати обчислень (Нові формули)</h2>
+
+    <h3>Таблиця значень b[x,y,z]</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>x</th>
+                <th>y</th>
+                <th>b[x,y,z]</th>
+            </tr>
+        </thead>
+        <tbody id="b-table-body">
+        </tbody>
+    </table>
+
+    <h3>Таблиця значень a[x,y,z,b]</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>x</th>
+                <th>y</th>
+                <th>a[x,y,z,b]</th>
+            </tr>
+        </thead>
+        <tbody id="a-table-body">
+        </tbody>
+    </table>
+
+
+    <script>
+        // --- 1. Вхідні параметри з вашого завдання ---
+        var x_start = -1;
+        var x_end = 1;
+        var x_step = 0.2;
+
+        var y_start = -2;
+        var y_end = 2;
+        var y_step = 0.2;
+
+        var z = 1.32;
+
+        // --- 2. Функція для обчислення b[x,y,z] ---
+        // b = |y + x|^0.2 / |z|^1.34 + (y - z)^2 / (1 + sin^2(y)) + |z - y|^3 / (1 - cos(x^2))
+        function calculateB(x, y, z) {
+
+            // Перевірка на ділення на нуль (коли x = 0)
+            if (Math.abs(x) < 0.000001) {
+                return "Помилка (діл 0)";
+            }
+
+            // Термін 1: |y + x|^0.2 / |z|^1.34
+            var term1 = Math.pow(Math.abs(y + x), 0.2) / Math.pow(Math.abs(z), 1.34);
+
+            // Термін 2: (y - z)^2 / (1 + sin^2(y))
+            var term2_num = Math.pow(y - z, 2);
+            var term2_den = 1 + Math.pow(Math.sin(y), 2);
+            var term2 = term2_num / term2_den;
+
+            // Термін 3: |z - y|^3 / (1 - cos(x^2))
+            var term3_num = Math.pow(Math.abs(z - y), 3);
+            var term3_den = 1 - Math.cos(Math.pow(x, 2));
+            var term3 = term3_num / term3_den;
+
+            var b = term1 + term2 + term3;
+
+            if (isNaN(b)) {
+                return "Помилка (NaN)";
+            }
+            return b;
+        }
+
+        // --- 3. Функція для обчислення a[x,y,z,b] ---
+        // a = (sqrt(|x^2 - 1|^0.3) - cbrt(|y + 2b|)) / (1 + x/1! + y^2/2! + z^3/3!)
+        function calculateA(x, y, z, b) {
+
+            // Перевіряємо, чи 'b' є числовим значенням
+            if (typeof b !== 'number') {
+                return "Помилка (з b)"; // Помилка передається з функції B
+            }
+
+            // Чисельник
+            var num_term1 = Math.sqrt(Math.pow(Math.abs(Math.pow(x, 2) - 1), 0.3));
+            var num_term2 = Math.cbrt(Math.abs(y + 2 * b)); // cbrt - кубічний корінь
+            var numerator = num_term1 - num_term2;
+
+            // Знаменник (1! = 1, 2! = 2, 3! = 6)
+            var denominator = 1 + (x / 1) + (Math.pow(y, 2) / 2) + (Math.pow(z, 3) / 6);
+
+            // Знаменник не повинен бути 0, але з вашими даними він завжди > 0.38
+
+            var a = numerator / denominator;
+
+            if (isNaN(a)) {
+                return "Помилка (NaN)";
+            }
+            return a;
+        }
+
+        // --- 4. Отримання тіл таблиць ---
+        var b_table_body = document.getElementById("b-table-body");
+        var a_table_body = document.getElementById("a-table-body");
+
+        // --- 5. Головний цикл для табуляції ---
+        // Використовуємо Math.round для уникнення проблем з точністю
+        for (var y = y_start; y <= y_end; y = Math.round((y + y_step) * 10) / 10) {
+            for (var x = x_start; x <= x_end; x = Math.round((x + x_step) * 10) / 10) {
+
+                // Обчислюємо b
+                var b_val = calculateB(x, y, z);
+
+                // Обчислюємо a
+                var a_val = calculateA(x, y, z, b_val);
+
+                // --- Заповнення таблиці b ---
+                var rowB = b_table_body.insertRow();
+                rowB.insertCell(0).innerText = x.toFixed(1);
+                rowB.insertCell(1).innerText = y.toFixed(1);
+                // Перевіряємо, чи 'b' - це число, чи текст помилки
+                if (typeof b_val === 'number') {
+                    rowB.insertCell(2).innerText = b_val.toFixed(4); // 4 знаки після коми
+                } else {
+                    rowB.insertCell(2).innerText = b_val;
+                }
+
+                // --- Заповнення таблиці a ---
+                var rowA = a_table_body.insertRow();
+                rowA.insertCell(0).innerText = x.toFixed(1);
+                rowA.insertCell(1).innerText = y.toFixed(1);
+                // Перевіряємо, чи 'a' - це число, чи текст помилки
+                if (typeof a_val === 'number') {
+                    rowA.insertCell(2).innerText = a_val.toFixed(4); // 4 знаки після коми
+                } else {
+                    rowA.insertCell(2).innerText = a_val;
+                }
+            }
+        }
+    </script>
+
+</body>
+
+</html>
